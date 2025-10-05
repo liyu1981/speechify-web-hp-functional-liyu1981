@@ -17,6 +17,11 @@ const IGNORE_LIST = [
   "SCRIPT",
 ];
 
+const IGNORE_LIST_MAP = IGNORE_LIST.reduce((m: {[key: string]: boolean}, val, _) => {
+  m[val] = true;
+  return m;
+}, {});
+
 /**
  *  **TBD:**
  *  Implement a function that returns all the top level readable elements on the page, keeping in mind the ignore list.
@@ -44,4 +49,55 @@ const IGNORE_LIST = [
  *            </body>;
  *            In this case, #content-1 should not be considered as a top level readable element.
  */
-export function getTopLevelReadableElementsOnPage(): HTMLElement[] {}
+export function getTopLevelReadableElementsOnPage(): HTMLElement[] {
+  return getTopLevelReadableElementsOfHTMLElement(document.body, []);
+}
+
+function getTopLevelReadableElementsOfHTMLElement(el: HTMLElement, results: HTMLElement[]) {
+  const topChildren = el.children;
+
+  for (let i  = 0; i < topChildren.length; i++) {
+    const child = topChildren[i] as HTMLElement;
+
+    // The element should not be in the ignore list (also referred as the block list)
+    if (IGNORE_LIST_MAP[child.tagName.toUpperCase()]) {
+      continue;
+    }
+
+    // The text node contained in the element should not be empty
+    if (child.textContent.trim().length <= 0) {
+      continue;
+    }
+
+    // A top level readable element should not contain another top level readable element.
+    if (child.children.length > 1) {
+      getTopLevelReadableElementsOfHTMLElement(child , results);
+      continue;
+    }
+
+    // The element should not be a child of another element that has only one child.
+    if (child.children.length == 1) {
+      results.push(newHTMLElement(
+        child.tagName.toUpperCase(),
+        child.textContent.trim(),
+      ));
+      continue;
+    }
+
+    if (child.textContent.trim().length > 0) {
+      results.push(newHTMLElement(
+        child.tagName.toUpperCase(),
+        child.textContent.trim(),
+      ));
+    }
+  }
+
+  return results;
+}
+
+function newHTMLElement(tagName: string, textContent: string): HTMLElement {
+  const newEl = document.createElement(tagName);
+  const newContent = document.createTextNode(textContent);
+  newEl.appendChild(newContent);
+  return newEl;
+}

@@ -1,4 +1,5 @@
 import { useHoveredParagraphCoordinate } from "./hook";
+import { getTopLevelReadableElementsOnPage } from "./parser";
 
 // This is a simple play button SVG that you can use in your hover player
 const PlayButton = (props: React.SVGProps<SVGSVGElement>) => (
@@ -30,8 +31,12 @@ const PlayButton = (props: React.SVGProps<SVGSVGElement>) => (
  * This component should make use of the useHoveredParagraphCoordinate hook to get information about the hovered paragraph
  */
 export default function HoverPlayer() {
-  useHoveredParagraphCoordinate();
-  return (<div>
+  const coordinate = useHoveredParagraphCoordinate(getTopLevelReadableElementsOnPage());
+  return (<div style={{
+    left: `${coordinate?.left}px`,
+    top: `${coordinate?.top}px`,
+    position: 'absolute',
+  }}>
     <PlayButton></PlayButton>
   </div>);
 }

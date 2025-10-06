@@ -35,19 +35,8 @@ export function isPointInsideElement(
  * We will later use this to size the HTML element that contains the hover player
  */
 export function getLineHeightOfFirstLine(element: HTMLElement): number {
-  const children = element.children;
-  let found = null;
-  for (let i=0; i<children.length; i++) {
-    const child = children[i];
-    if (child.nodeType === Node.TEXT_NODE) {
-      found = child;
-      break;
-    }
-  }
-  if (found != null) {
-    return found.getBoundingClientRect().height;
-  }
-  return 0;
+  const style = window.getComputedStyle(element, '::first-line');
+  return parseInt(style.getPropertyValue('line-height')) || element.clientHeight;
 }
 
 export type HoveredElementInfo = {

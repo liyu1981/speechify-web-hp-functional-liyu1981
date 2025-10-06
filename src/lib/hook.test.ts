@@ -55,6 +55,7 @@ describe("isPointInBounds", () => {
 
     const div = testElement.querySelector("#container")! as HTMLDivElement;
     const pointOutside = getPointOutsideElement(div);
+    console.log(getLineHeightOfFirstLine(div));
     expect(isPointInsideElement(pointOutside, div)).toBe(false);
   });
 });
@@ -93,6 +94,7 @@ describe("getLineHeightOfFirstLine", () => {
       </div>
     `;
     const p = testElement.querySelector("#paragraph")! as HTMLParagraphElement;
+    console.log(getLineHeightOfFirstLine(p));
     expect(getLineHeightOfFirstLine(p)).toBe(32);
   });
 });

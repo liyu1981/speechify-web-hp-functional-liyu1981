@@ -35,8 +35,10 @@ export function isPointInsideElement(
  * We will later use this to size the HTML element that contains the hover player
  */
 export function getLineHeightOfFirstLine(element: HTMLElement): number {
-  const style = window.getComputedStyle(element, '::first-line');
-  return parseInt(style.getPropertyValue('line-height')) || element.clientHeight;
+  const style = window.getComputedStyle(element);
+  const firstLineStyle = window.getComputedStyle(element, '::first-line');
+  // console.log("getLineHeightOfFirstLine:", firstLineStyle.getPropertyValue('line-height'), style.getPropertyValue('line-height'));
+  return parseInt(firstLineStyle.getPropertyValue('line-height')) || parseInt(style.getPropertyValue('line-height'));
 }
 
 export type HoveredElementInfo = {
@@ -62,7 +64,7 @@ export function useHoveredParagraphCoordinate(
   const [mousePosition, setMousePosition] = useState({ x: 0, y: 0 });
 
   useEffect(() => {
-    const updateMousePosition = (event) => {
+    const updateMousePosition = (event: any) => {
       setMousePosition({ x: event.clientX, y: event.clientY });
     };
 

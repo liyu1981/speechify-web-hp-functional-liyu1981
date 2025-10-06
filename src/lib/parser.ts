@@ -49,8 +49,8 @@ const IGNORE_LIST_MAP = IGNORE_LIST.reduce((m: {[key: string]: boolean}, val, _)
  *            </body>;
  *            In this case, #content-1 should not be considered as a top level readable element.
  */
-export function getTopLevelReadableElementsOnPage(): HTMLElement[] {
-  return getTopLevelReadableElementsOfHTMLElement(document.body, []);
+export function getTopLevelReadableElementsOnPage(root?: HTMLElement): HTMLElement[] {
+  return getTopLevelReadableElementsOfHTMLElement(root ?? document.body, []);
 }
 
 function getTopLevelReadableElementsOfHTMLElement(el: HTMLElement, results: HTMLElement[]) {
@@ -77,27 +77,14 @@ function getTopLevelReadableElementsOfHTMLElement(el: HTMLElement, results: HTML
 
     // The element should not be a child of another element that has only one child.
     if (child.children.length == 1) {
-      results.push(newHTMLElement(
-        child.tagName.toUpperCase(),
-        child.textContent.trim(),
-      ));
+      results.push(child);
       continue;
     }
 
     if (child.textContent.trim().length > 0) {
-      results.push(newHTMLElement(
-        child.tagName.toUpperCase(),
-        child.textContent.trim(),
-      ));
+      results.push(child);
     }
   }
 
   return results;
-}
-
-function newHTMLElement(tagName: string, textContent: string): HTMLElement {
-  const newEl = document.createElement(tagName);
-  const newContent = document.createTextNode(textContent);
-  newEl.appendChild(newContent);
-  return newEl;
 }

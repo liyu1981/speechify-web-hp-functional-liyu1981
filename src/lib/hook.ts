@@ -26,6 +26,7 @@ export function isPointInsideElement(
   element: HTMLElement
 ): boolean {
   const bound = getElementBounds(element);
+  console.log("isPointInsideElement:", coordinate, element, bound);
   return (coordinate.x > bound.x && coordinate.x < (bound.x + bound.width) &&
       coordinate.y > bound.y && coordinate.y < (bound.y + bound.height));
 }
@@ -35,10 +36,49 @@ export function isPointInsideElement(
  * We will later use this to size the HTML element that contains the hover player
  */
 export function getLineHeightOfFirstLine(element: HTMLElement): number {
+  if (element.childNodes.length == 1 && element.childNodes[0].nodeType !== Node.TEXT_NODE) {
+    return getLineHeightOfFirstLine(element.children[0] as HTMLElement);
+  }
+
+  // Get the computed style of the element
   const style = window.getComputedStyle(element);
-  const firstLineStyle = window.getComputedStyle(element, '::first-line');
-  // console.log("getLineHeightOfFirstLine:", firstLineStyle.getPropertyValue('line-height'), style.getPropertyValue('line-height'));
-  return parseInt(firstLineStyle.getPropertyValue('line-height')) || parseInt(style.getPropertyValue('line-height'));
+
+  // Get text content
+  const text = element.textContent?.trim();
+  if (!text) return 0;
+
+  // Create a temporary measuring element
+  const temp = document.createElement("span");
+  temp.textContent = text.split(/\s+/)[0] || "."; // one word is enough
+  temp.style.whiteSpace = "nowrap";
+
+  // Apply font-related styles from original element
+  const props = [
+    "fontFamily",
+    "fontSize",
+    "fontWeight",
+    "fontStyle",
+    "letterSpacing",
+    "lineHeight",
+    "textTransform"
+  ];
+  for (const prop of props) {
+    temp.style[prop as any] = style[prop as any];
+  }
+
+  // Hide visually but keep measurable
+  temp.style.visibility = "hidden";
+  temp.style.position = "absolute";
+
+  document.body.appendChild(temp);
+
+  // Measure
+  const height = temp.getBoundingClientRect().height;
+
+  // Clean up
+  document.body.removeChild(temp);
+
+  return height;
 }
 
 export type HoveredElementInfo = {
@@ -61,11 +101,27 @@ export function useHoveredParagraphCoordinate(
     return null;
   }
 
-  const [mousePosition, setMousePosition] = useState({ x: 0, y: 0 });
+  const [hei, setHei] = useState<HoveredElementInfo | null>(null);
 
   useEffect(() => {
-    const updateMousePosition = (event: any) => {
-      setMousePosition({ x: event.clientX, y: event.clientY });
+    const updateMousePosition = (event: MouseEvent) => {
+      console.log("will update:", event.clientX, event.clientY);
+
+      const hoveredEl = parsedElements.find((el) => {
+        console.log("try:", el);
+        return isPointInsideElement({x: event.clientX, y: event.clientY}, el);
+      });
+      if (!hoveredEl) {
+        setHei(null);
+      } else {
+        const hoveredElBound = getElementBounds(hoveredEl);
+        setHei({
+          element: hoveredEl,
+          top: hoveredElBound.top,
+          left: hoveredElBound.left,
+          heightOfFirstLine: getLineHeightOfFirstLine(hoveredEl),
+        });
+      }
     };
 
     window.addEventListener('mousemove', updateMousePosition);
@@ -75,19 +131,5 @@ export function useHoveredParagraphCoordinate(
     };
   }, []);
 
-  const hoveredEl = parsedElements.find((el) => {
-    return isPointInsideElement(mousePosition, el);
-  });
-  if (!hoveredEl) {
-    return null;
-  }
-
-  const hoveredElBound = getElementBounds(hoveredEl);
-
-  return {
-    element: hoveredEl,
-    top: hoveredElBound.top,
-    left: hoveredElBound.left,
-    heightOfFirstLine: getLineHeightOfFirstLine(hoveredEl),
-  };
+  return hei;
 }

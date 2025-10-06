@@ -55,7 +55,6 @@ describe("isPointInBounds", () => {
 
     const div = testElement.querySelector("#container")! as HTMLDivElement;
     const pointOutside = getPointOutsideElement(div);
-    console.log(getLineHeightOfFirstLine(div));
     expect(isPointInsideElement(pointOutside, div)).toBe(false);
   });
 });
@@ -94,7 +93,6 @@ describe("getLineHeightOfFirstLine", () => {
       </div>
     `;
     const p = testElement.querySelector("#paragraph")! as HTMLParagraphElement;
-    console.log(getLineHeightOfFirstLine(p));
     expect(getLineHeightOfFirstLine(p)).toBe(32);
   });
 });
@@ -108,7 +106,7 @@ describe("useHoveredParagraphCoordinate Hook", () => {
     const div = testElement.querySelector("#container")! as HTMLDivElement;
     const pointOutside = getPointOutsideElement(div);
     const { result } = renderHook(() =>
-      useHoveredParagraphCoordinate(getTopLevelReadableElementsOnPage()),
+      useHoveredParagraphCoordinate(getTopLevelReadableElementsOnPage(testElement)),
     );
     act(() =>
       dispatchEvent(
@@ -130,7 +128,7 @@ describe("useHoveredParagraphCoordinate Hook", () => {
     const div = testElement.querySelector("#container")! as HTMLDivElement;
     const pointInside = getPointInsideElement(div);
     const { result } = renderHook(() =>
-      useHoveredParagraphCoordinate(getTopLevelReadableElementsOnPage()),
+      useHoveredParagraphCoordinate(getTopLevelReadableElementsOnPage(testElement)),
     );
 
     act(() =>
@@ -141,6 +139,8 @@ describe("useHoveredParagraphCoordinate Hook", () => {
         }),
       ),
     );
+
+    console.log(result.current, div);
 
     expect(result.current?.element.isSameNode(div)).toBe(true);
   });
@@ -155,7 +155,7 @@ describe("useHoveredParagraphCoordinate Hook", () => {
     const pointInside = getPointInsideElement(div);
 
     const { result } = renderHook(() =>
-      useHoveredParagraphCoordinate(getTopLevelReadableElementsOnPage()),
+      useHoveredParagraphCoordinate(getTopLevelReadableElementsOnPage(testElement)),
     );
 
     act(() =>

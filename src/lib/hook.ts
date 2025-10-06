@@ -1,3 +1,5 @@
+import { useState, useEffect } from "react";
+
 /**
  * Gets bounding boxes for an element. This is implemented for you
  */
@@ -22,13 +24,31 @@ export function getElementBounds(elem: HTMLElement) {
 export function isPointInsideElement(
   coordinate: { x: number; y: number },
   element: HTMLElement
-): boolean {}
+): boolean {
+  const bound = getElementBounds(element);
+  return (coordinate.x > bound.x && coordinate.x < (bound.x + bound.width) &&
+      coordinate.y > bound.y && coordinate.y < (bound.y + bound.height));
+}
 
 /**
  * **TBD:** Implement a function that returns the height of the first line of text in an element
  * We will later use this to size the HTML element that contains the hover player
  */
-export function getLineHeightOfFirstLine(element: HTMLElement): number {}
+export function getLineHeightOfFirstLine(element: HTMLElement): number {
+  const children = element.children;
+  let found = null;
+  for (let i=0; i<children.length; i++) {
+    const child = children[i];
+    if (child.nodeType === Node.TEXT_NODE) {
+      found = child;
+      break;
+    }
+  }
+  if (found != null) {
+    return found.getBoundingClientRect().height;
+  }
+  return 0;
+}
 
 export type HoveredElementInfo = {
   element: HTMLElement;
@@ -45,4 +65,38 @@ export type HoveredElementInfo = {
  */
 export function useHoveredParagraphCoordinate(
   parsedElements: HTMLElement[]
-): HoveredElementInfo | null {}
+): HoveredElementInfo | null {
+  if (parsedElements.length <= 0) {
+    return null;
+  }
+
+  const [mousePosition, setMousePosition] = useState({ x: 0, y: 0 });
+
+  useEffect(() => {
+    const updateMousePosition = (event) => {
+      setMousePosition({ x: event.clientX, y: event.clientY });
+    };
+
+    window.addEventListener('mousemove', updateMousePosition);
+
+    return () => {
+      window.removeEventListener('mousemove', updateMousePosition);
+    };
+  }, []);
+
+  const hoveredEl = parsedElements.find((el) => {
+    return isPointInsideElement(mousePosition, el);
+  });
+  if (!hoveredEl) {
+    return null;
+  }
+
+  const hoveredElBound = getElementBounds(hoveredEl);
+
+  return {
+    element: hoveredEl,
+    top: hoveredElBound.top,
+    left: hoveredElBound.left,
+    heightOfFirstLine: getLineHeightOfFirstLine(hoveredEl),
+  };
+}

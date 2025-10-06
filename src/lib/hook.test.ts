@@ -140,8 +140,6 @@ describe("useHoveredParagraphCoordinate Hook", () => {
       ),
     );
 
-    console.log(result.current, div);
-
     expect(result.current?.element.isSameNode(div)).toBe(true);
   });
 
@@ -166,8 +164,6 @@ describe("useHoveredParagraphCoordinate Hook", () => {
         }),
       ),
     );
-
-    console.log(result.current, boundsOfDiv);
 
     expect(result.current?.top).toBe(boundsOfDiv.top);
     expect(result.current?.left).toBe(boundsOfDiv.left);

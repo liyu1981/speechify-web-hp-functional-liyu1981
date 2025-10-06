@@ -33,15 +33,16 @@ const PlayButton = (props: React.SVGProps<SVGSVGElement>) => (
  */
 export default function HoverPlayer() {
   const current = useHoveredParagraphCoordinate(getTopLevelReadableElementsOnPage());
-  return (<div style={{
-    left: `${current?.left}px`,
-    top: `${current?.top}px`,
-    position: 'absolute',
-  }}>
-    <PlayButton onClick={() => {
-      if (current?.element) {
-        speechify(current?.element);
-      }
-    }}></PlayButton>
-  </div>);
+  return (current ?
+    <div style={{
+      left: `${current?.left}px`,
+      top: `${current?.top + current?.heightOfFirstLine}px`,
+      position: 'absolute',
+    }}>
+      <PlayButton onClick={() => {
+        if (current.element) {
+          speechify(current?.element);
+        }
+      }}></PlayButton>
+    </div> : '');
 }

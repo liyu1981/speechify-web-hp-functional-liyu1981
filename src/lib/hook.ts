@@ -26,7 +26,6 @@ export function isPointInsideElement(
   element: HTMLElement
 ): boolean {
   const bound = getElementBounds(element);
-  console.log("isPointInsideElement:", coordinate, element, bound);
   return (coordinate.x > bound.x && coordinate.x < (bound.x + bound.width) &&
       coordinate.y > bound.y && coordinate.y < (bound.y + bound.height));
 }
@@ -105,16 +104,14 @@ export function useHoveredParagraphCoordinate(
 
   useEffect(() => {
     const updateMousePosition = (event: MouseEvent) => {
-      console.log("will update:", event.clientX, event.clientY);
-
       const hoveredEl = parsedElements.find((el) => {
-        console.log("try:", el);
         return isPointInsideElement({x: event.clientX, y: event.clientY}, el);
       });
       if (!hoveredEl) {
         setHei(null);
       } else {
         const hoveredElBound = getElementBounds(hoveredEl);
+        console.log("change hei:", hoveredEl);
         setHei({
           element: hoveredEl,
           top: hoveredElBound.top,
